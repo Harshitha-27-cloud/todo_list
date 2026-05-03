@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="min-height: 100vh; background: #fce4ec; display: flex; align-items: stretch; justify-content: center;">
+  <div style="width: 100%; max-width: 600px; background: #fff; display: flex; flex-direction: column; box-shadow: 0 0 40px rgba(194,24,91,0.10);">
+
+    <!-- Pink Header -->
+    <div style="background: #c2185b; padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+      <span style="color: #fff; font-size: 20px; font-weight: 600; letter-spacing: 0.3px;">Add Task</span>
+      <a href="{% url 'dashboard' %}" style="color: #fff; text-decoration: none; font-size: 24px; line-height: 1; opacity: 0.9;">&times;</a>
+    </div>
+
+    <!-- Form Body — grows to fill remaining height -->
+    <div style="flex: 1; padding: 2.5rem 2rem; overflow-y: auto;">
+      <form method="POST">
+        {% csrf_token %}
+
+        <div style="margin-bottom: 1.5rem;">
+          <label style="font-size: 13px; color: #999; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Title</label>
+          <input type="text" name="title" class="form-control"
+            style="border: 1.5px solid #e0b0c0; border-radius: 10px; padding: 12px 14px; width: 100%; font-size: 15px; box-sizing: border-box; outline: none;"
+            required>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <label style="font-size: 13px; color: #999; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Description</label>
+          <textarea name="description" class="form-control" rows="5"
+            style="border: 1.5px solid #e0b0c0; border-radius: 10px; padding: 12px 14px; width: 100%; font-size: 15px; resize: none; box-sizing: border-box; outline: none;"></textarea>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <label style="font-size: 13px; color: #999; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Due Date</label>
+          <input type="date" name="due_date" class="form-control"
+            style="border: 1.5px solid #e0b0c0; border-radius: 10px; padding: 12px 14px; width: 100%; font-size: 15px; box-sizing: border-box; outline: none;"
+            required>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <label style="font-size: 13px; color: #999; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Category</label>
+          <select name="category" class="form-control"
+            style="border: 1.5px solid #e0b0c0; border-radius: 10px; padding: 12px 14px; width: 100%; font-size: 15px; box-sizing: border-box; outline: none; background: #fff;">
+            <option>Work</option>
+            <option>Personal</option>
+            <option>Study</option>
+            <option>Health</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom: 2.5rem;">
+          <label style="font-size: 13px; color: #999; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Priority</label>
+          <select name="priority" class="form-control"
+            style="border: 1.5px solid #e0b0c0; border-radius: 10px; padding: 12px 14px; width: 100%; font-size: 15px; box-sizing: border-box; outline: none; background: #fff;">
+            <option>Low</option>
+            <option>Medium</option>
+            <option>High</option>
+          </select>
+        </div>
+
+        <!-- Buttons pinned at bottom of form -->
+        <div style="display: flex; gap: 14px;">
+          <button type="submit"
+            style="flex: 1; padding: 14px; background: #c2185b; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; letter-spacing: 0.3px;">
+            Save Task
+          </button>
+          <a href="{% url 'dashboard' %}"
+            style="flex: 1; padding: 14px; background: #f5f5f5; color: #777; border: 1.5px solid #ddd; border-radius: 10px; font-size: 15px; font-weight: 500; text-align: center; text-decoration: none; display: inline-block; box-sizing: border-box;">
+            Cancel
+          </a>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

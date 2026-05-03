@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+
+        background: linear-gradient(135deg, #6dd5ed, #2193b0);
+        background-image:
+            radial-gradient(circle at 20% 30%, rgba(255,255,255,0.25) 0%, transparent 40%),
+            radial-gradient(circle at 80% 70%, rgba(255,255,255,0.2) 0%, transparent 40%),
+            linear-gradient(135deg, #6dd5ed, #2193b0);
+
+        background-attachment: fixed;
+    }
+
+    .register-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+        .register-card {
+        background: #fff;
+        padding: 22px;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 400px;
+        text-align: center;
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+
+    .logo-box {
+        width: 60px;
+        height: 60px;
+        background: #e7f0ff;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-size: 22px;
+        color: #4e73df;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .form-label {
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+    .btn-register {
+        background: #4e73df;
+        border: none;
+        border-radius: 10px;
+        padding: 10px;
+        color: white;
+        font-weight: 500;
+    }
+
+    .btn-register:hover {
+        background: #2e59d9;
+    }
+
+    .small-text {
+        font-size: 14px;
+    }
+
+    .link {
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .link:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="register-wrapper">
+
+    <div class="register-card shadow">
+
+        <!-- Icon -->
+        <div class="logo-box">
+            📝
+        </div>
+
+        <h4 class="mb-1">Create Account</h4>
+        <p class="text-muted mb-4">Register to get started</p>
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" onsubmit="return validateForm()">
+            {% csrf_token %}
+
+            <div class="mb-2 text-start">
+                <label class="form-label">Name</label>
+                <input type="text" id="username" name="username" class="form-control" value="{{ form.username.value|default:'' }}">
+                <small id="name_error" class="text-danger">{{ form.username.errors|join:', ' }}</small>
+            </div>
+
+            <div class="mb-2 text-start">
+                <label class="form-label">Email</label>
+                <input type="email" id="email" name="email" class="form-control" value="{{ form.email.value|default:'' }}">
+                <small id="email_error" class="text-danger">{{ form.email.errors|join:', ' }}</small>
+            </div>
+
+            <div class="mb-2 text-start">
+                <label class="form-label">Date of Birth</label>
+                <input type="date" name="date_of_birth" class="form-control" required value="{{ form.date_of_birth.value|default:'' }}">
+            </div>
+
+            <div class="mb-2 text-start">
+                <label class="form-label">Contact</label>
+                <input type="text" id="contact" name="contact_number" class="form-control" value="{{ form.contact_number.value|default:'' }}">
+                <small id="contact_error" class="text-danger"></small>
+            </div>
+
+            <div class="mb-2 text-start">
+                <label class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-control">
+            </div>
+
+            <div class="mb-2 text-start">
+                <label class="form-label">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-control">
+                <small id="password_error" class="text-danger"></small>
+            </div>
+
+            <button class="btn btn-register w-100 mt-2">Register</button>
+        </form>
+
+        <div class="mt-3">
+            <a href="{% url 'login' %}" class="link">Already have an account?</a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block script %}
+<script>
+function togglePassword(id) {
+    const field = document.getElementById(id);
+    field.type = field.type === "password" ? "text" : "password";
+}
+
+function validateForm() {
+    const name = document.getElementById("username").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const contact = document.getElementById("contact").value.trim();
+    const password = document.getElementById("password").value;
+    const confirm = document.getElementById("confirm_password").value;
+
+    let valid = true;
+
+    document.getElementById("name_error").innerText = "";
+    document.getElementById("email_error").innerText = "";
+    document.getElementById("contact_error").innerText = "";
+    document.getElementById("password_error").innerText = "";
+
+    if (!/^[A-Za-z ]+$/.test(name)) {
+        document.getElementById("name_error").innerText = "Only alphabets allowed";
+        valid = false;
+    }
+
+    if (!/^[^ ]+@[^ ]+\.[a-z]{2,}$/.test(email)) {
+        document.getElementById("email_error").innerText = "Enter a valid email";
+        valid = false;
+    }
+
+    if (!/^[0-9]{10}$/.test(contact)) {
+        document.getElementById("contact_error").innerText = "Enter 10 digit number";
+        valid = false;
+    }
+
+    if (!/^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*]).{8,}$/.test(password)) {
+        document.getElementById("password_error").innerText = "Min 8 chars, 1 capital, 1 number, 1 special char";
+        valid = false;
+    }
+
+    if (password !== confirm) {
+        document.getElementById("password_error").innerText = "Passwords do not match";
+        valid = false;
+    }
+
+    return valid;
+}
+</script>
+{% endblock %}

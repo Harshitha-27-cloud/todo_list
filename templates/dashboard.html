@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+  
+  /* Topbar */
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+  .section-label { font-size: 16px; font-weight: 600; color: #111827; }
+  .btn-add { background: #3b82f6; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+
+  /* Welcome Banner */
+  .welcome-box { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 1.5rem 1.75rem; display: flex; align-items: center; gap: 16px; margin-bottom: 1.5rem; }
+  .welcome-avatar { width: 52px; height: 52px; border-radius: 50%; background: #dbeafe; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .welcome-avatar svg { width: 28px; height: 28px; fill: #2563eb; }
+  .welcome-name { font-size: 26px; font-weight: 700; color: #111827; line-height: 1.2; }
+  .welcome-sub { font-size: 14px; color: #6b7280; margin-top: 4px; }
+  .dashboard-page { padding: 1.5rem; background: #f3f4f6; min-height: 100vh; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .welcome-text { font-size: 15px; color: #6b7280; }
+  .welcome-text span { font-weight: 600; color: #111827; }
+  .btn-add { background: #3b82f6; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .task-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  
+  .task-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+/* ✨ Instagram-style hover */
+.task-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+/* ❤️ Like button */
+.like-btn {
+  cursor: pointer;
+  font-size: 18px;
+  transition: transform 0.2s ease;
+}
+
+.like-btn.liked {
+  color: #ef4444;
+  transform: scale(1.2);
+}
+
+/* 💬 Comment box */
+.comment-box {
+  display: none;
+  margin-top: 10px;
+}
+
+.comment-box textarea {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  padding: 6px;
+  font-size: 12px;
+}
+
+/* Show comments */
+.comment-box.active {
+  display: block;
+}
+
+/* Bottom actions like Instagram */
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-title { font-size: 15px; font-weight: 600; color: #111827; }
+  .task-card.completed .card-title { text-decoration: line-through; color: #6b7280; }
+  .card-desc { font-size: 13px; color: #6b7280; line-height: 1.55; flex: 1; }
+  .task-card.completed .card-desc { text-decoration: line-through; }
+  .card-actions { display: flex; gap: 8px; margin-top: 4px; }
+
+  /* ✅ Buttons matching the image */
+  .btn-edit, .btn-delete {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 16px; font-size: 13px; font-weight: 600;
+    border: none; border-radius: 8px; cursor: pointer;
+    text-decoration: none; transition: opacity 0.15s;
+  }
+  .btn-edit:hover, .btn-delete:hover { opacity: 0.88; }
+  .btn-edit   { background: #f59e0b; color: #fff; }   /* amber/yellow */
+  .btn-delete { background: #ef4444; color: #fff; }   /* red */
+
+  .btn-icon { width: 14px; height: 14px; fill: currentColor; flex-shrink: 0; }
+
+  .checkbox-done { width: 20px; height: 20px; border-radius: 4px; background: #22c55e; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .checkbox-pending { width: 20px; height: 20px; border-radius: 4px; border: 1.5px solid #d1d5db; flex-shrink: 0; }
+  @media (max-width: 900px) { .task-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .task-grid { grid-template-columns: 1fr; } }
+  .task-desc {
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+/* collapsed state */
+.desc-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;   /* 👈 5 lines */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* expanded state */
+.desc-text.expanded {
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  display: block;
+}
+
+.see-btn {
+  margin-top: 5px;
+  background: none;
+  border: none;
+  color: #3b82f6;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+</style>
+
+<div class="dashboard-page">
+
+  <!-- TOP -->
+  <div class="topbar">
+    <span class="section-label">Your Tasks</span>
+    <a href="{% url 'add_task' %}" class="btn-add">+ Add Task</a>
+  </div>
+
+  <!-- FILTER -->
+  <div style="margin-bottom:15px;">
+    <a href="?status=all" class="btn-add">All</a>
+    <a href="?status=pending" class="btn-add" style="background:#f59e0b;">Pending</a>
+    <a href="?status=completed" class="btn-add" style="background:#22c55e;">Completed</a>
+  </div>
+
+  <!-- WELCOME -->
+  <div class="welcome-box">
+    <h2>Hello, {{ request.user.username }} 👋</h2>
+    <p>Stay productive 🚀</p>
+  </div>
+
+  <!-- TASKS -->
+  <div class="task-grid">
+
+    {% for task in tasks %}
+    <div class="task-card {% if task.status == 'Completed' %}completed{% endif %}">
+
+      <!-- TITLE -->
+      <p class="card-title">{{ task.title }}</p>
+
+      <!-- DESCRIPTION -->
+      <div>
+        <p class="desc-text" id="desc-{{ task.id }}">
+          {{ task.description }}
+        </p>
+
+        {% if task.description|length > 120 %}
+        <button class="see-btn" onclick="toggleDesc('{{ task.id }}')">
+          See more
+        </button>
+        {% endif %}
+      </div>
+
+      <!-- DATE -->
+      <p style="font-size:12px;">📅 {{ task.due_date }}</p>
+
+      {% if task.due_date < today and task.status == 'Pending' %}
+        <p style="color:red; font-size:12px;">⚠ Overdue</p>
+      {% endif %}
+
+      <!-- SOCIAL FOOTER -->
+      <div class="card-footer">
+        <span class="like-btn" onclick="toggleLike(this)">♡</span>
+        <span onclick="toggleComment('{{ task.id }}')" style="cursor:pointer;">💬</span>
+        <a href="{% url 'toggle_status' task.id %}">✔</a>
+      </div>
+
+      <!-- COMMENT -->
+      <div class="comment-box" id="comment-{{ task.id }}">
+        <textarea placeholder="Write a comment..."></textarea>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="card-actions">
+        <a href="{% url 'edit_task' task.id %}" class="btn-edit">Edit</a>
+        <a href="{% url 'delete_task' task.id %}" class="btn-delete"
+           onclick="return confirm('Delete this task?')">Delete</a>
+      </div>
+
+    </div>
+    {% empty %}
+      <p>No tasks yet.</p>
+    {% endfor %}
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+function toggleDesc(id) {
+    const desc = document.getElementById("desc-" + id);
+    const btn = desc.nextElementSibling;
+
+    if (desc.classList.contains("expanded")) {
+        desc.classList.remove("expanded");
+        btn.innerText = "See more";
+    } else {
+        desc.classList.add("expanded");
+        btn.innerText = "See less";
+    }
+}
+</script>
+{% endblock %}
